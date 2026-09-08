@@ -1,157 +1,211 @@
-# ai-skills
+<h1 align="center">ai-skills</h1>
 
-Reusable [Claude Code Skills](https://docs.claude.com/en/docs/claude-code/skills)
-distilled from real projects, so new work in the same stack follows the same
-conventions automatically instead of being re-derived (or re-explained) every
-time. Every `SKILL.md` opens with a **Project architecture** section — the
-folder layout and request/data flow for that stack — before the step-by-step
-instructions.
+<p align="center"><strong>Battle-tested <a href="https://docs.claude.com/en/docs/claude-code/skills">Claude Code Skills</a> for Next.js, React Native, and Expo — grounded in real, shipped codebases instead of generic best-practice advice.</strong></p>
 
-## Layout
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"></a>
+  <a href="#available-skills"><img src="https://img.shields.io/badge/skills-16-blue" alt="Skills"></a>
+</p>
+
+---
+<p align="center">
+  <img src="assets/banner.svg" alt="ai-skills — Claude Code Skills for Next.js, React Native & Expo" width="100%">
+</p>
+## What is this?
+
+Every skill in this repository was written by reading an actual production
+codebase (or a library's official documentation) and extracting the
+conventions that codebase already follows — folder layout, naming, the exact
+API surface of the libraries in use, and the trade-offs between competing
+choices (Redux Toolkit vs. `zustic`, `react-hook-form` vs. `zustic/hook-form`,
+and so on). Point Claude Code at a project that has one of these skills
+installed, and it adds features the way the project already does things,
+instead of improvising a plausible-but-inconsistent pattern.
+
+Each `SKILL.md` opens with a **Project architecture** section — a folder tree
+and a request/data-flow diagram — before any step-by-step instructions, so
+the shape of the system is established before the mechanics.
+
+## Table of contents
+
+- [Repository structure](#repository-structure)
+- [Available skills](#available-skills)
+- [Design principle: documenting a choice, not picking a side](#design-principle-documenting-a-choice-not-picking-a-side)
+- [Installation](#installation)
+- [Usage](#usage)
+- [Contributing](#contributing)
+- [License](#license)
+
+## Repository structure
 
 ```
 skills/
   nextjs/
-    new-nextjs-nestapi-project/   bootstrap a brand-new project on this architecture
-    nextjs-nestapi-feature/        add a feature to an existing one
+    app-router-crud-feature/          GENERAL-PURPOSE — vanilla App Router, Prisma, Zod
+    new-nextjs-nestapi-project/       bootstrap a project on the nextjs-nestapi architecture
+    nextjs-nestapi-feature/           add a feature to an existing nextjs-nestapi project
+
   react-native/
-    new-react-native-project/      bootstrap a brand-new bare RN app
-    react-native-rtk-screen/        add a screen — RTK Query + imperative nav flavor
-    react-native-static-nav-screen/ add a screen — static nav (+ optional Skia) flavor
-    react-native-turbo-module/      add a native method to a TurboModule library
+    react-navigation-basics/          GENERAL-PURPOSE — standard React Navigation
+    new-react-native-project/         bootstrap a brand-new bare RN app
+    react-native-rtk-screen/          add a screen — RTK Query + imperative nav
+    react-native-static-nav-screen/   add a screen — static nav (+ optional Skia)
+    react-native-turbo-module/        add a native method to a TurboModule library
+
   expo/
-    expo-router-zustic-screen/      add a screen — zustic + zustic/query data layer
-    expo-router-rtk-screen/         add a screen — RTK Query data layer instead
-  mobile/                           React Native + Expo, not Next.js
-    app-branding-setup/              typography/colors/fonts/icons/images/app name/.env/scripts/EAS
-  shared/                           cross-stack concerns — Next.js, React Native, and Expo alike
-    state-management/               client-only state: Redux Toolkit vs zustic (core)
-    server-state-query/             backend data: RTK Query vs zustic/query
-    form-management/                forms: react-hook-form vs zustic/hook-form
-    i18n/                           translations: i18next vs zustic/i18n (+ Next.js server-side)
+    expo-router-basics/               GENERAL-PURPOSE — vanilla Expo Router
+    expo-router-zustic-screen/        add a screen — zustic + zustic/query
+    expo-router-rtk-screen/           add a screen — RTK Query instead
+
+  mobile/                          React Native + Expo (not Next.js)
+    app-branding-setup/               typography, fonts, icons, images, app name,
+                                       .env, package.json scripts, EAS
+
+  shared/                          Cross-stack — Next.js, React Native, and Expo alike
+    state-management/                 client-only state: Redux Toolkit vs. Zustand vs. zustic
+    server-state-query/               backend data: RTK Query vs. TanStack Query vs. zustic/query
+    form-management/                  forms: react-hook-form vs. zustic/hook-form
+    i18n/                             translations: i18next vs. zustic/i18n
 ```
 
-## Why some concerns are "shared"
+Skills marked **GENERAL-PURPOSE** above use only mainstream, widely-adopted
+libraries and make no assumption about a private framework or internal
+convention — reach for these first in any new or unfamiliar project. The
+others are grounded in specific architectures (a `nextjs-nestapi` backend, a
+`zustic`-based mobile stack) — use them when the target project actually
+follows that architecture.
 
-Several projects in this family standardized on the **zustic** family of
-libraries (`zustic` core, `zustic/query`, `zustic/hook-form`, `zustic/i18n`)
-as lightweight alternatives to the more common Redux Toolkit /
-react-hook-form / i18next stack — and some projects mix both, by *kind* of
-state (e.g. RTK Query for server data, plain `zustic` for a client-only cart
-store in the same app). Which library a given concern uses is a
-**per-project choice, not a per-stack one** — a Next.js client component, a
-bare RN screen, and an Expo screen all reach for the same two options the
-same way. The `shared/` skills document both sides of each choice once;
-the per-stack skills under `nextjs/`, `react-native/`, and `expo/` cover
-where the resulting files go and how routing/screens are wired, and link
-back to `shared/` for the data/state/form/i18n mechanics themselves.
+## Available skills
 
-Always check the target project's `package.json` before picking a side of
-any of these — never introduce a second library for the same concern into a
-project that already committed to one.
-
-## Skills in this repo
-
-| Skill | Stack | Derived from |
+| Skill | Stack | Grounded in |
 |---|---|---|
-| [`nextjs/new-nextjs-nestapi-project`](skills/nextjs/new-nextjs-nestapi-project/SKILL.md) | Next.js + `nextjs-nestapi`, Mongoose, JWT, Tailwind v4 — from-scratch bootstrap | official `nextjs-nestapi` docs (`nextjsnestapi.github.io`) + `doctorguardian` |
-| [`nextjs/nextjs-nestapi-feature`](skills/nextjs/nextjs-nestapi-feature/SKILL.md) | same stack — add one feature to an existing project | `doctorguardian`, cross-checked against the official docs |
-| [`react-native/new-react-native-project`](skills/react-native/new-react-native-project/SKILL.md) | Bare React Native — from-scratch bootstrap, either nav flavor | `drchashi_app_2.1`, `photo-frame-app` |
-| [`react-native/react-native-rtk-screen`](skills/react-native/react-native-rtk-screen/SKILL.md) | Bare RN, Redux Toolkit Query + `zustic` (client state), imperative `@react-navigation` | `drchashi_app_2.1`, cross-checked against official `zustic` docs |
-| [`react-native/react-native-static-nav-screen`](skills/react-native/react-native-static-nav-screen/SKILL.md) | Bare RN, `@react-navigation` static API, theme tokens, optional Skia canvas | `photo-frame-app` |
-| [`react-native/react-native-turbo-module`](skills/react-native/react-native-turbo-module/SKILL.md) | React Native TurboModule library (Codegen + native Android/iOS) | `react-native-usb-serial` |
-| [`expo/expo-router-zustic-screen`](skills/expo/expo-router-zustic-screen/SKILL.md) | Expo Router (file-based), `zustic` + `zustic/query` | `drchashi_dealer_app_2.1`, `drchashi_delivery_app_2.1`, official `zustic` docs (`zustic.github.io`) |
-| [`expo/expo-router-rtk-screen`](skills/expo/expo-router-rtk-screen/SKILL.md) | Expo Router (file-based), Redux Toolkit Query instead of zustic | adapted from `react-native-rtk-screen` + the Expo Router routing split above |
-| [`mobile/app-branding-setup`](skills/mobile/app-branding-setup/SKILL.md) | React Native + Expo — typography, fonts, icons, images, app name, .env, scripts, EAS | `drchashi_app_2.1`, `photo-frame-app`, `drchashi_dealer_app_2.1` |
-| [`shared/state-management`](skills/shared/state-management/SKILL.md) | Any of the three stacks — client-only state | official `zustic` docs + `drchashi_app_2.1` |
-| [`shared/server-state-query`](skills/shared/server-state-query/SKILL.md) | Any of the three stacks — backend data fetching | official `zustic` docs + `drchashi_app_2.1`/Expo apps |
-| [`shared/form-management`](skills/shared/form-management/SKILL.md) | Any of the three stacks — forms | official `zustic` docs; `react-hook-form` used in every current project |
-| [`shared/i18n`](skills/shared/i18n/SKILL.md) | React Native/Expo client i18n + Next.js server-side locale | official `zustic` docs + `drchashi_app_2.1` + `doctorguardian` |
+| [`nextjs/app-router-crud-feature`](skills/nextjs/app-router-crud-feature/SKILL.md) | 🌐 Vanilla Next.js App Router, Route Handlers, Server Actions, Prisma, Zod | mainstream Next.js conventions |
+| [`nextjs/new-nextjs-nestapi-project`](skills/nextjs/new-nextjs-nestapi-project/SKILL.md) | Next.js + `nextjs-nestapi`, Mongoose, JWT, Tailwind v4 — from-scratch bootstrap | official `nextjs-nestapi` docs |
+| [`nextjs/nextjs-nestapi-feature`](skills/nextjs/nextjs-nestapi-feature/SKILL.md) | Same stack — add one feature to an existing project | a production `nextjs-nestapi` app, cross-checked against the official docs |
+| [`react-native/react-navigation-basics`](skills/react-native/react-navigation-basics/SKILL.md) | 🌐 Standard hooks-based React Navigation (native-stack + bottom-tabs) | mainstream React Navigation conventions |
+| [`react-native/new-react-native-project`](skills/react-native/new-react-native-project/SKILL.md) | Bare React Native — from-scratch bootstrap, either nav flavor | two production bare-RN apps |
+| [`react-native/react-native-rtk-screen`](skills/react-native/react-native-rtk-screen/SKILL.md) | Bare RN, Redux Toolkit Query + `zustic` (client state), imperative `@react-navigation` | a production app, cross-checked against the official `zustic` docs |
+| [`react-native/react-native-static-nav-screen`](skills/react-native/react-native-static-nav-screen/SKILL.md) | Bare RN, `@react-navigation` static API, theme tokens, optional Skia canvas | a production photo-editing app |
+| [`react-native/react-native-turbo-module`](skills/react-native/react-native-turbo-module/SKILL.md) | React Native TurboModule library (Codegen + native Android/iOS) | a published TurboModule package |
+| [`expo/expo-router-basics`](skills/expo/expo-router-basics/SKILL.md) | 🌐 Vanilla Expo Router — file-based routes, layouts, typed routes | mainstream Expo Router conventions |
+| [`expo/expo-router-zustic-screen`](skills/expo/expo-router-zustic-screen/SKILL.md) | Expo Router (file-based), `zustic` + `zustic/query` | two production Expo apps, cross-checked against the official `zustic` docs |
+| [`expo/expo-router-rtk-screen`](skills/expo/expo-router-rtk-screen/SKILL.md) | Expo Router (file-based), Redux Toolkit Query instead | adapted from the RTK Query flavor above + the same routing split |
+| [`mobile/app-branding-setup`](skills/mobile/app-branding-setup/SKILL.md) | React Native + Expo — typography, fonts, icons, images, app name, `.env`, scripts, EAS | three production apps (bare RN and Expo) |
+| [`shared/state-management`](skills/shared/state-management/SKILL.md) | 🌐 Any of the three stacks — client-only state (Redux Toolkit / Zustand / zustic) | official `zustic` and Zustand docs + a production app |
+| [`shared/server-state-query`](skills/shared/server-state-query/SKILL.md) | 🌐 Any of the three stacks — backend data fetching (RTK Query / TanStack Query / zustic/query) | official `zustic` and TanStack docs + production RN/Expo apps |
+| [`shared/form-management`](skills/shared/form-management/SKILL.md) | 🌐 Any of the three stacks — forms (react-hook-form / zustic/hook-form) | official `zustic` docs; `react-hook-form` is the incumbent everywhere it's checked |
+| [`shared/i18n`](skills/shared/i18n/SKILL.md) | RN/Expo client i18n + Next.js server-side locale | official `zustic` docs + production apps on both patterns |
 
-Each `SKILL.md` has a `metadata.source-project(s)`/`library-docs` field
-noting where the pattern came from — treat that project's
-`AGENTS.md`/`CLAUDE.md` as the deeper reference if one exists.
+🌐 = general-purpose, mainstream-library skills — safe to use in any project,
+including ones with no connection to the source codebases above.
 
-## Install
+Each `SKILL.md` carries a `metadata` block noting the source project(s) or
+library docs it was derived from — treat that project's own
+`AGENTS.md`/`CLAUDE.md` as the deeper reference where one exists.
+
+## Design principle: documenting a choice, not picking a side
+
+Some of the source projects standardized on the **zustic** family of
+libraries (`zustic` core, `zustic/query`, `zustic/hook-form`, `zustic/i18n`)
+as lightweight alternatives to the more common Redux Toolkit / TanStack
+Query / `react-hook-form` / `i18next` / Zustand stack — and some mix
+libraries, by *kind* of state (RTK Query for server data, plain `zustic` for
+a client-only cart store, in the same app). Which library a given concern
+uses is a **per-project decision, not a per-stack one**: a Next.js client
+component, a bare RN screen, and an Expo screen all face the same choice the
+same way.
+
+The `shared/` skills document every side of a choice once — a comparison
+table covering the mainstream option(s) *and* `zustic`'s, plus a
+`package.json` check to see which side a given project already took. The
+per-stack skills under `nextjs/`, `react-native/`, and `expo/` cover where
+the resulting files go and how routing/screens are wired, and link back to
+`shared/` for the data/state/form/i18n mechanics themselves.
+
+**Rule of thumb:** always check the target project's `package.json` before
+picking a side of any of these — never introduce a second library for the
+same concern into a project that already committed to one.
+
+## Installation
 
 Claude Code auto-loads any `SKILL.md` it finds under a `.claude/skills/`
-folder — either **per-project** or **for your user account globally**. A
-skill nested a couple of levels deeper than `skills/<name>/` (like
-everything here, under `skills/<category>/<name>/`) still works the same way
-— Claude Code reads the `SKILL.md`'s own `name`, not the parent folders.
+directory — either **per-project** or **for your user account globally**. A
+skill nested a couple of levels deeper than `skills/<name>/` (as everything
+here is, under `skills/<category>/<name>/`) works the same way — Claude Code
+reads the `SKILL.md`'s own `name` field, not the parent folder names.
 
-### Option A — use everywhere (recommended for your own stack)
+### Option A — install everywhere (recommended)
 
-Symlink every leaf skill folder into your global Claude Code skills
-directory, so every project you open picks these up:
+Symlink every skill into your global Claude Code skills directory, so every
+project you open picks them up automatically:
 
 ```sh
+git clone https://github.com/DeveloperRejaul/ai-skills.git ~/ai-skills
 mkdir -p ~/.claude/skills
-for d in ~/Desktop/dev/ai-skills/skills/*/*/; do
-  name=$(basename "$d")
-  ln -s "$d" "$HOME/.claude/skills/$name"
+for d in ~/ai-skills/skills/*/*/; do
+  ln -s "$d" "$HOME/.claude/skills/$(basename "$d")"
 done
 ```
 
-Pulling a later update to this repo (`git pull`) updates every symlinked
-skill automatically — no reinstall step.
+A later `git pull` inside `~/ai-skills` updates every symlinked skill
+automatically — no reinstall step.
 
-### Option B — install into one project only
+### Option B — install into a single project
 
 ```sh
 cd /path/to/your-project
 mkdir -p .claude/skills
-ln -s ~/Desktop/dev/ai-skills/skills/react-native/react-native-rtk-screen .claude/skills/react-native-rtk-screen
-ln -s ~/Desktop/dev/ai-skills/skills/shared/server-state-query .claude/skills/server-state-query
+ln -s ~/ai-skills/skills/react-native/react-native-rtk-screen .claude/skills/react-native-rtk-screen
+ln -s ~/ai-skills/skills/shared/server-state-query .claude/skills/server-state-query
 ```
 
-Repeat per skill you want that project to have. Use a plain `cp -r` instead
-of `ln -s` if you'd rather vendor a copy the project can drift from
-independently (e.g. before handing the repo to someone else).
+Repeat per skill the project should have. Use `cp -r` instead of `ln -s` if
+you'd rather vendor an independent copy — for example, before handing the
+repository to someone else.
 
-### Option C — clone directly from GitHub
+## Usage
 
-Once pushed:
-```sh
-git clone https://github.com/<your-username>/ai-skills.git ~/ai-skills
-mkdir -p ~/.claude/skills
-for d in ~/ai-skills/skills/*/*/; do ln -s "$d" "$HOME/.claude/skills/$(basename "$d")"; done
+Once installed, skills activate automatically — Claude Code matches your
+request against each skill's `description` and loads the matching one before
+acting. No special syntax is required:
+
+```
+> add a new screen for viewing order history
 ```
 
-## Adding a new skill
+If the project has `react-native-rtk-screen` installed, Claude Code follows
+that project's exact screen-registration, data-fetching, and styling
+conventions rather than inventing new ones.
 
-1. `mkdir -p skills/<category>/<skill-name>` (`<category>` is a stack —
-   `nextjs`/`react-native`/`expo` — `mobile` for React-Native-and-Expo-but-not-
-   Next.js concerns, or `shared` for a concern spanning all three)
-   and add a `SKILL.md` with YAML frontmatter:
+## Contributing
+
+Pull requests that add a new skill or improve an existing one are welcome.
+
+1. `mkdir -p skills/<category>/<skill-name>` — `<category>` is a stack
+   (`nextjs`, `react-native`, `expo`), `mobile` for a React-Native-and-Expo
+   (but not Next.js) concern, or `shared` for a concern spanning all three.
+2. Add a `SKILL.md` with YAML frontmatter:
    ```yaml
    ---
    name: <skill-name>
    description: >
-     One paragraph: what it does and when Claude should reach for it —
-     this is what Claude matches against, so be concrete about triggers.
+     One paragraph: what it does and when Claude should reach for it — this
+     is what Claude matches against, so be concrete about the triggers.
    metadata:
      source-project: <project this was learned from>
      stack: <key libraries/frameworks>
    ---
    ```
-2. Open with a **Project architecture** section (folder tree + data/request
+3. Open with a **Project architecture** section (folder tree + data/request
    flow) before any step-by-step instructions.
-3. Ground it in an actual project's real files/conventions, not generic
-   best-practice advice — that's what makes it faster than Claude re-deriving
-   the pattern from scratch. If two libraries solve the same concern across
-   projects, document the choice explicitly (a comparison table + a
-   `package.json` check) rather than picking one silently.
-4. Add a row to the table above.
+4. Ground every claim in an actual project's real files and conventions —
+   not generic best-practice advice. That specificity is what makes a skill
+   faster than Claude re-deriving the pattern from scratch. If two libraries
+   solve the same concern across projects, document the choice explicitly (a
+   comparison table plus a `package.json` check) instead of silently picking
+   one.
+5. Add a row to the [Available skills](#available-skills) table.
 
-## Publishing to GitHub
+## License
 
-```sh
-cd ~/Desktop/dev/ai-skills
-git init
-git add -A
-git commit -m "Initial skills: nextjs-nestapi, React Native (RTK/static-nav/turbo-module), Expo+zustic, shared state/query/forms/i18n"
-git branch -M main
-git remote add origin https://github.com/<your-username>/ai-skills.git
-git push -u origin main
-```
+Released under the [MIT License](LICENSE).

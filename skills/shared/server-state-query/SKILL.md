@@ -1,43 +1,52 @@
 ---
 name: server-state-query
 description: >
-  Fetch/mutate backend data using either Redux Toolkit Query (RTK Query) or
-  zustic/query — the two server-state options available across these
-  Next.js/React Native/Expo projects. Use when adding any screen or component
-  that reads from or writes to an API. For state with no backend origin, use
-  the `state-management` skill instead.
+  Fetch/mutate backend data using RTK Query, zustic/query, or TanStack Query
+  — the server-state options seen across Next.js/React Native/Expo projects.
+  Use when adding any screen or component that reads from or writes to an
+  API. For state with no backend origin, use the `state-management` skill
+  instead.
 metadata:
-  library-docs: zustic.github.io/docs/tutorial-extras/query-* (official zustic docs)
-  stack: Next.js / React Native / Expo — @reduxjs/toolkit/query or zustic/query
+  library-docs: zustic.github.io/docs/tutorial-extras/query-* (official zustic docs); tanstack.com/query (official TanStack docs)
+  stack: Next.js / React Native / Expo — @reduxjs/toolkit/query, zustic/query, or @tanstack/react-query
 ---
 
-# Server state / data fetching — RTK Query vs zustic/query
+# Server state / data fetching — RTK Query vs zustic/query vs TanStack Query
 
 ## Which one does this project use?
 
 ```sh
-grep -E '"@reduxjs/toolkit"|"zustic"' package.json
+grep -E '"@reduxjs/toolkit"|"zustic"|"@tanstack/react-query"' package.json
 ```
-Don't introduce the second into a project that already picked one — see the
-per-stack skills for the concrete file layout each expects:
+Don't introduce a second one into a project that already picked one — see
+the per-stack skills for the concrete file layout each expects:
 `react-native-rtk-screen`, `expo-router-rtk-screen` (RTK Query),
 `expo-router-zustic-screen` (zustic/query). This skill covers the API
-surface itself; those cover where the files go.
+surface itself; those cover where the files go. TanStack Query has no
+dedicated per-stack skill here — it's not tied to a particular routing
+convention, wire it into whichever screen-scaffolding skill the project uses.
 
-| | RTK Query | `zustic/query` |
-|---|---|---|
-| Bundle size | large (part of `@reduxjs/toolkit`) | tiny |
-| Needs a `<Provider>` | yes | no |
-| Setup | `createApi` + `configureStore` + middleware | `createApi` alone |
-| Query hook return | `{ data, isLoading, isFetching, isError, error, refetch }` | `{ data, isLoading, isError, isSuccess, error, reFetch }` — note the capital F |
-| Mutation hook return | `[trigger, state]` | `[trigger, state]` — same shape |
-| Endpoint success/error hook | none built-in — handle in the component after `await` | `onSuccess`/`onError` **on the endpoint itself** |
-| Lazy queries | `useLazyXQuery()` | `useLazyXQuery()` — same name |
-| Imperative call outside components | `store.dispatch(api.endpoints.x.initiate(arg))` | `api.useXQuery.initiate(arg)` — no store/dispatch needed |
-| Cache invalidation | `tagTypes` + `providesTags`/`invalidatesTags` | `api.utils.invalidateTags([...])` — same tag-matching idea; confirm the exact `providesTags` field shape against the installed version's types, it isn't fully spelled out in the public docs |
-| Cache duration | no built-in TTL (tag-driven instead) | `cacheTimeout` (default 30s), time-based |
-| Full cache reset | `api.util.resetApiState()` | `api.utils.resetApiState()` |
-| Already used here | `drchashi_app_2.1` | Expo dealer/delivery apps |
+For a project with **no existing choice**: TanStack Query is the most widely
+adopted option industry-wide today (framework-agnostic, largest ecosystem,
+first-class Next.js Server Component support via prefetch + hydration) —
+default to it unless there's a specific reason to prefer one of the other
+two (e.g. the project is already all-in on Redux for other state, or wants
+`zustic`'s near-zero bundle size across the board).
+
+| | RTK Query | `zustic/query` | TanStack Query |
+|---|---|---|---|
+| Bundle size | large (part of `@reduxjs/toolkit`) | tiny (~1–2KB) | medium |
+| Needs a `<Provider>` | yes (Redux) | no | yes (`QueryClientProvider`) |
+| Setup | `createApi` + `configureStore` + middleware | `createApi` alone | `new QueryClient()` + provider |
+| Query hook | `useXQuery()` per generated endpoint | `useXQuery()` per generated endpoint | `useQuery({ queryKey, queryFn })` — no codegen, called directly per component |
+| Query hook return | `{ data, isLoading, isFetching, isError, error, refetch }` | `{ data, isLoading, isError, isSuccess, error, reFetch }` — note the capital F | `{ data, isPending, isFetching, isError, error, refetch }` |
+| Mutation | `useXMutation()` → `[trigger, state]` | `useXMutation()` → `[trigger, state]` | `useMutation({ mutationFn })` → `{ mutate, mutateAsync, isPending, ... }` |
+| Endpoint success/error hook | none built-in — handle after `await` | `onSuccess`/`onError` **on the endpoint** | `onSuccess`/`onError`/`onSettled` on the `useMutation` call itself |
+| Lazy/on-demand query | `useLazyXQuery()` | `useLazyXQuery()` | `useQuery({ enabled: false })` + call `refetch()`, or `useQueryClient().fetchQuery(...)` imperatively |
+| Cache invalidation | `tagTypes` + `providesTags`/`invalidatesTags` | `api.utils.invalidateTags([...])` | `queryClient.invalidateQueries({ queryKey })` — keys are plain arrays, no tag system |
+| Cache duration | no built-in TTL (tag-driven) | `cacheTimeout` (default 30s) | `staleTime` (default 0 — refetches on every mount unless set) |
+| Requires codegen'd endpoints | yes (`createApi` + `injectEndpoints`) | yes (`createApi` + `injectEndpoints`) | no — any component can call `useQuery` inline with its own key |
+| Already seen in | `drchashi_app_2.1` | Expo dealer/delivery apps | — (the general public default) |
 
 ## RTK Query
 
@@ -110,12 +119,88 @@ No provider, no store wiring — `createApi`'s output is used directly.
   `resetApiState()`, `refetchQuery`, `updateQueryData` (optimistic updates),
   `getApiDraftData` (peek at cached data without fetching).
 
+## TanStack Query
+
+No `createApi`/codegen step — install a client once, call `useQuery`/
+`useMutation` directly wherever a component needs data:
+```tsx
+// app/providers.tsx (Next.js) or App.tsx (RN/Expo)
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { staleTime: 60 * 1000 } },
+});
+
+export function Providers({ children }: { children: React.ReactNode }) {
+  return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
+}
+```
+```ts
+// features/users/api.ts — plain async functions, not a generated hook factory
+export async function fetchUser(id: string): Promise<User> {
+  const res = await fetch(`/api/users/${id}`);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}
+
+export async function updateUser(id: string, patch: Partial<User>): Promise<User> {
+  const res = await fetch(`/api/users/${id}`, { method: 'PATCH', body: JSON.stringify(patch) });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}
+```
+```tsx
+// in a component
+const { data, isPending, isError, error } = useQuery({
+  queryKey: ['user', userId],
+  queryFn: () => fetchUser(userId),
+  enabled: !!userId,   // the on-demand/"skip" equivalent
+});
+
+const { mutate, isPending: isSaving } = useMutation({
+  mutationFn: (patch: Partial<User>) => updateUser(userId, patch),
+  onSuccess: (updated) => {
+    queryClient.setQueryData(['user', userId], updated);   // update cache directly
+    queryClient.invalidateQueries({ queryKey: ['users'] }); // or just refetch related lists
+  },
+});
+```
+- **Query keys are plain arrays** (`['user', userId]`), not a tag system —
+  invalidate anything matching a key prefix with
+  `queryClient.invalidateQueries({ queryKey: ['user'] })`. This is more
+  flexible than tags but relies on consistent key naming across the app; a
+  typo'd key silently creates a separate, never-invalidated cache entry.
+- No generated hooks — every `useQuery` call site owns its own `queryKey`
+  and `queryFn`, so wrap common ones in a small custom hook
+  (`useUserQuery(id)` calling `useQuery({...})` internally) rather than
+  repeating the key/fn pair at every call site.
+- **Next.js App Router**: prefetch on the server and hydrate on the client
+  for the fastest first paint —
+  ```tsx
+  // Server Component
+  const queryClient = new QueryClient();
+  await queryClient.prefetchQuery({ queryKey: ['user', id], queryFn: () => fetchUser(id) });
+  return (
+    <HydrationBoundary state={dehydrate(queryClient)}>
+      <UserProfile id={id} />   {/* a Client Component calling useQuery with the same key */}
+    </HydrationBoundary>
+  );
+  ```
+  This is TanStack Query's strongest advantage over the other two options in
+  a Next.js project specifically — neither RTK Query nor `zustic/query` has
+  an equivalent server-prefetch/hydration story.
+- DevTools (`@tanstack/react-query-devtools`) are worth installing in
+  development for any project using this library — there's no Redux
+  DevTools equivalent otherwise visible into the cache.
+
 ## Shared conventions regardless of library
 
-- One `createApi` instance per app; features inject/extend endpoints into it
-  rather than creating a second instance.
-- Centralize auth/locale headers in one `baseQuery` (`src/core/utils/query.ts`
-  or `src/core/rtk/query.ts`) — never set them per-endpoint.
+- One `createApi` instance (RTK Query/`zustic/query`) or one `QueryClient`
+  (TanStack Query) per app; features inject/extend into it rather than
+  creating a second instance.
+- Centralize auth/locale headers in one place (a shared `baseQuery`, or a
+  shared `fetch` wrapper every TanStack `queryFn` calls through) — never set
+  them per-endpoint or per-call-site.
 - Never hold server-fetched data in a separate `state-management` store
   "for convenience" — that duplicates the caching/loading-state machinery
   either library already gives the hook for free.
