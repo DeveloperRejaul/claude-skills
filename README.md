@@ -7,10 +7,12 @@
   <a href="#available-skills"><img src="https://img.shields.io/badge/skills-16-blue" alt="Skills"></a>
 </p>
 
----
 <p align="center">
   <img src="assets/banner.svg" alt="ai-skills — Claude Code Skills for Next.js, React Native & Expo" width="100%">
 </p>
+
+---
+
 ## What is this?
 
 Every skill in this repository was written by reading an actual production
