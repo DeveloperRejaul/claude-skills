@@ -37,11 +37,60 @@ module.exports = {
   parserOptions: { ecmaFeatures: { jsx: true }, ecmaVersion: 2018, sourceType: 'module', project: './tsconfig.json' },
   plugins: ['@typescript-eslint', 'react', 'jest', 'import', '@cspell'],
   rules: {
+    'react/no-multi-comp': ['error', { ignoreStateless: false }],
+    'react/function-component-definition': [
+      'error',
+      {
+        namedComponents: 'function-declaration',
+        unnamedComponents: 'function-expression',
+      },
+    ],
+    'no-multiple-empty-lines': [
+      'error',
+      {
+        max: 1,
+        maxEOF: 0,
+        maxBOF: 0,
+      },
+    ],
+    'import/newline-after-import': 'error',
+    'react/no-unstable-nested-components': [
+      'error',
+      { allowAsProps: false },
+    ],
+    'max-lines-per-function': [
+      'error',
+      {
+        max: 60,
+        skipBlankLines: true,
+        skipComments: true,
+      },
+    ],
+    'no-else-return': 'error',
+    'no-lonely-if': 'error',
+    'no-unneeded-ternary': 'error',
+    'no-useless-return': 'error',
+    complexity: ['error', 10],
+    'max-depth': ['error', 3],
+    'max-nested-callbacks': ['error', 3],
+    'no-nested-ternary': 'error',
     'no-restricted-syntax': [
       'error',
       {
         selector: 'JSXExpressionContainer CallExpression',
         message: 'Avoid function calls directly inside JSX. Calculate the value before return.',
+      },
+      {
+        selector: 'Program > FunctionDeclaration:not([id.name=/^[A-Z]/])',
+        message: 'Utility functions must be moved to a separate utils/*.ts file.',
+      },
+      {
+        selector: 'Program > VariableDeclaration > VariableDeclarator[init.type="ArrowFunctionExpression"]:not([id.name=/^[A-Z]/])',
+        message: 'Module-level utility functions must be moved to a separate utils/*.ts file.',
+      },
+      {
+        selector: 'Program > VariableDeclaration > VariableDeclarator[init.type="FunctionExpression"]:not([id.name=/^[A-Z]/])',
+        message: 'Module-level utility functions must be moved to a separate utils/*.ts file.',
       },
     ],
     '@cspell/spellchecker': [
@@ -79,6 +128,31 @@ module.exports = {
         prev: '*',
         next: 'return',
       },
+      {
+        blankLine: 'never',
+        prev: 'const',
+        next: 'const',
+      },
+      {
+        blankLine: 'always',
+        prev: '*',
+        next: ['if', 'switch', 'for', 'while', 'try'],
+      },
+      {
+        blankLine: 'never',
+        prev: 'let',
+        next: 'let',
+      },
+      {
+        blankLine: 'never',
+        prev: 'const',
+        next: 'let',
+      },
+      {
+        blankLine: 'never',
+        prev: 'let',
+        next: 'const',
+      },
     ],
     // Airbnb overrides for TypeScript + React Native
     'react/jsx-filename-extension': [1, { extensions: ['.ts', '.tsx'] }],
@@ -88,14 +162,6 @@ module.exports = {
     'max-len': ['error', { code: 300, ignoreUrls: true }],
     'max-lines': ['error', { max: 150, skipBlankLines: true, skipComments: true }],
     'react/no-unused-prop-types': 1,
-    'react/no-multi-comp': ['error', { ignoreStateless: false }],
-    'react/function-component-definition': [
-      'error',
-      {
-        namedComponents: 'function-declaration',
-        unnamedComponents: 'function-expression',
-      },
-    ],
     // Inline styles are errors; move styles to StyleSheet or theme helpers.
     'react-native/no-inline-styles': ['error'],
     '@typescript-eslint/consistent-type-imports': [
@@ -167,12 +233,19 @@ npx tsc --noEmit
 - Do not call functions inside JSX expressions; compute values above the `return`.
 - Declare only one React component per file (`react/no-multi-comp`, stateless components included); each component, including small helpers like chips or rows, gets its own kebab-case file.
 - Define components as function declarations (`function Card() {}`), not arrow functions assigned to a const (`react/function-component-definition`); `eslint --fix` converts them.
+- Keep every function at 60 code lines or fewer (`max-lines-per-function`), cyclomatic complexity at 10 or less (`complexity`), blocks nested at most 3 deep (`max-depth`) and callbacks nested at most 3 deep (`max-nested-callbacks`).
+- No nested ternaries, no `else` after `return`, no lonely `if` inside `else`, no useless ternary or `return` (`no-nested-ternary`, `no-else-return`, `no-lonely-if`, `no-unneeded-ternary`, `no-useless-return`).
+- Do not declare non-exported utility functions at module level (`no-restricted-syntax`); put them in a `utils/*.ts` file and import them. Helpers declared inside a component or hook are fine.
+- Blank lines: at most one in a row, none at the start or end of a file, one after the import block (`no-multiple-empty-lines`, `import/newline-after-import`); consecutive `const`/`let` declarations have no blank line between them, while `if`/`switch`/`for`/`while`/`try` statements get one before them (`padding-line-between-statements`).
 
 ## Common fixes
 - **Unused import / var**: remove it; do not silence with a disable comment.
 - **`react/no-unstable-nested-components`**: move inline render props to a module-level function.
 - **`max-lines` / `max-len` errors**: files over 150 code lines (blank lines and comments excluded) or lines over 300 chars; split the file into smaller components/hooks instead of disabling the rule.
 - **`react/no-multi-comp`**: move each extra component into its own file named after it (`FilterChip` → `filter-chip.tsx`, `export function`), then fix imports. Props types used by one component move with it; helpers, types or `styles` shared by several go to `<name>-shared.ts` or `<name>-styles.ts`. Do not create import cycles. A component declared inside a function (a `TabIcon` returned by a render helper) counts too, so move it to its own file.
+- **`max-lines-per-function` / `complexity` / `max-depth`**: split the function. Move state and handlers into a `use-*.ts` hook, move each JSX section into its own component file (one component per file), and hoist conditionals above `return` as `const x = cond ? <A /> : null;` (a `{cond ? ... : null}` in JSX also counts toward complexity). Move validation or formatting branches into small pure helpers in `utils/*.ts`.
+- **`no-nested-ternary`**: use early returns, a lookup table (`LIMITS.find(([max]) => value < max)?.[1]`), or compute the pieces in separate `const` lines.
+- **`no-restricted-syntax` (module-level utility functions)**: move the function into `utils/<name>.ts` and export it. Functions that read module state (listeners, caches) can instead be exported from their own module.
 - **`no-restricted-syntax` (call inside JSX)**: compute the value before `return` (`const label = format(x);` then `{label}`), including `.map(...)` calls. This rule replaces Airbnb's own `no-restricted-syntax` list, so Airbnb's bans on `for...of` and `for...in` no longer apply.
 - **`Unknown word` errors**: fix the typo, or add the legitimate word to `cspell.json` `words`.
 - **`id-length` errors**: identifiers (variables, params, object keys) must be 3+ chars; only `i j k x y z _` are exempt. Rename: `c`→`colors`, `bg`→`background`, `fg`→`foreground`, `e`→`event`, `t`→`tone`, `vb`→`viewBox`, `d`→`path`, `sm`/`md`/`lg`→`small`/`medium`/`large`. The rule also checks object keys, so renaming a token key means updating every usage.
