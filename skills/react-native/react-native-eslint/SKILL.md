@@ -62,6 +62,24 @@ module.exports = {
       },
     ],
     indent: ['error', 2],
+    'padding-line-between-statements': [
+      'error',
+      {
+        blankLine: 'always',
+        prev: '*',
+        next: 'function',
+      },
+      {
+        blankLine: 'always',
+        prev: '*',
+        next: 'block-like',
+      },
+      {
+        blankLine: 'always',
+        prev: '*',
+        next: 'return',
+      },
+    ],
     // Airbnb overrides for TypeScript + React Native
     'react/jsx-filename-extension': [1, { extensions: ['.ts', '.tsx'] }],
     'import/extensions': ['error', 'never'],
@@ -137,6 +155,7 @@ npx tsc --noEmit
 - Order: `react`, `react-native`, other packages, `@src/*`, relative, then type-only imports; alphabetized, no blank lines between.
 - `any` and `@ts-ignore` are allowed but should be rare.
 - Name identifiers with at least 3 characters (see `id-length`).
+- Put a blank line before every `function`, block (`if`/`for`/`try`/…) and `return` statement (`padding-line-between-statements`); `eslint --fix` inserts them.
 - Do not call functions inside JSX expressions; compute values above the `return`.
 
 ## Common fixes
