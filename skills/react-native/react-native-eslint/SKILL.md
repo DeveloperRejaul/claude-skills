@@ -88,6 +88,7 @@ module.exports = {
     'max-len': ['error', { code: 300, ignoreUrls: true }],
     'max-lines': ['error', { max: 150, skipBlankLines: true, skipComments: true }],
     'react/no-unused-prop-types': 1,
+    'react/no-multi-comp': ['error', { ignoreStateless: false }],
     // Inline styles are errors; move styles to StyleSheet or theme helpers.
     'react-native/no-inline-styles': ['error'],
     '@typescript-eslint/consistent-type-imports': [
@@ -157,11 +158,13 @@ npx tsc --noEmit
 - Name identifiers with at least 3 characters (see `id-length`).
 - Put a blank line before every `function`, block (`if`/`for`/`try`/…) and `return` statement (`padding-line-between-statements`); `eslint --fix` inserts them.
 - Do not call functions inside JSX expressions; compute values above the `return`.
+- Declare only one React component per file (`react/no-multi-comp`, stateless components included); each component, including small helpers like chips or rows, gets its own kebab-case file.
 
 ## Common fixes
 - **Unused import / var**: remove it; do not silence with a disable comment.
 - **`react/no-unstable-nested-components`**: move inline render props to a module-level function.
 - **`max-lines` / `max-len` errors**: files over 150 code lines (blank lines and comments excluded) or lines over 300 chars; split the file into smaller components/hooks instead of disabling the rule.
+- **`react/no-multi-comp`**: move each extra component into its own file named after it (`FilterChip` → `filter-chip.tsx`, `export function`), then fix imports. Props types used by one component move with it; helpers, types or `styles` shared by several go to `<name>-shared.ts` or `<name>-styles.ts`. Do not create import cycles. A component declared inside a function (a `TabIcon` returned by a render helper) counts too, so move it to its own file.
 - **`no-restricted-syntax` (call inside JSX)**: compute the value before `return` (`const label = format(x);` then `{label}`), including `.map(...)` calls. This rule replaces Airbnb's own `no-restricted-syntax` list, so Airbnb's bans on `for...of` and `for...in` no longer apply.
 - **`Unknown word` errors**: fix the typo, or add the legitimate word to `cspell.json` `words`.
 - **`id-length` errors**: identifiers (variables, params, object keys) must be 3+ chars; only `i j k x y z _` are exempt. Rename: `c`→`colors`, `bg`→`background`, `fg`→`foreground`, `e`→`event`, `t`→`tone`, `vb`→`viewBox`, `d`→`path`, `sm`/`md`/`lg`→`small`/`medium`/`large`. The rule also checks object keys, so renaming a token key means updating every usage.
