@@ -1,0 +1,34 @@
+module.exports = {
+  root: true,
+  extends: ['airbnb', 'airbnb/hooks', '@react-native', 'plugin:@typescript-eslint/recommended'],
+  parser: '@typescript-eslint/parser',
+  parserOptions: { ecmaFeatures: { jsx: true }, ecmaVersion: 2018, sourceType: 'module', project: './tsconfig.json' },
+  plugins: ['@typescript-eslint', 'react', 'jest', 'import'],
+  rules: {
+    indent: ['error', 2],
+    // Airbnb overrides for TypeScript + React Native
+    'react/jsx-filename-extension': [1, { extensions: ['.ts', '.tsx'] }],
+    'import/extensions': ['error', 'never'],
+    'object-curly-newline': 'off',
+    'react/no-unused-prop-types': 1,
+    // Styles depend on theme colors at runtime, so inline styles are intentional.
+    '@typescript-eslint/consistent-type-imports': [
+      'error',
+      { prefer: 'type-imports', disallowTypeAnnotations: false, fixStyle: 'inline-type-imports' },
+    ],
+    'import/order': [
+      'error',
+      {
+        groups: ['builtin', 'external', 'internal', ['parent', 'sibling', 'index'], 'type'],
+        pathGroups: [
+          { pattern: 'react', group: 'builtin', position: 'before' },
+          { pattern: 'react-native', group: 'external', position: 'before' },
+          { pattern: '@src/**', group: 'internal' },
+        ],
+        pathGroupsExcludedImportTypes: ['react', 'react-native'],
+        'newlines-between': 'never',
+        alphabetize: { order: 'asc', caseInsensitive: true },
+      },
+    ],
+  },
+};

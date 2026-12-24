@@ -38,22 +38,11 @@ module.exports = {
   rules: {
     indent: ['error', 2],
     // Airbnb overrides for TypeScript + React Native
-    'import/no-unresolved': 0,
     'react/jsx-filename-extension': [1, { extensions: ['.ts', '.tsx'] }],
-    'no-use-before-define': 'off',
     'import/extensions': ['error', 'never'],
-    'react/prop-types': 0,
-    'no-shadow': 'off',
-    'max-len': 'off',
-    'react/react-in-jsx-scope': 'off',
     'object-curly-newline': 'off',
     'react/no-unused-prop-types': 1,
-    // Optional: TS types props, and named exports are common in shared components
-    'react/require-default-props': 'off',
-    'import/prefer-default-export': 'off',
-    'react/jsx-props-no-spreading': 'off',
-    '@typescript-eslint/no-explicit-any': 0,
-    '@typescript-eslint/ban-ts-comment': 0,
+    // Styles depend on theme colors at runtime, so inline styles are intentional.
     '@typescript-eslint/consistent-type-imports': [
       'error',
       { prefer: 'type-imports', disallowTypeAnnotations: false, fixStyle: 'inline-type-imports' },
@@ -61,13 +50,7 @@ module.exports = {
     'import/order': [
       'error',
       {
-        groups: [
-          'builtin',                       // Node builtins
-          'external',                      // 3rd-party packages
-          'internal',                      // aliases like @src/
-          ['parent', 'sibling', 'index'],  // relative imports
-          'type',                          // type imports last
-        ],
+        groups: ['builtin', 'external', 'internal', ['parent', 'sibling', 'index'], 'type'],
         pathGroups: [
           { pattern: 'react', group: 'builtin', position: 'before' },
           { pattern: 'react-native', group: 'external', position: 'before' },
@@ -81,7 +64,8 @@ module.exports = {
   },
 };
 ```
-Change the `@src/**` pattern if the project uses another alias. Add `'react-native/no-inline-styles': 'off'` only if styles are theme-driven at runtime.
+The same file ships next to this skill as `eslintrc.js`; copy it to the project root as `.eslintrc.js`.
+Change the `@src/**` pattern if the project uses another alias. Add `'react-native/no-inline-styles': 'off'` if styles are theme-driven at runtime.
 
 ## 3. `.eslintignore`
 ```
@@ -115,7 +99,7 @@ npx tsc --noEmit
 ## Common fixes
 - **Unused import / var**: remove it; do not silence with a disable comment.
 - **`react/no-unstable-nested-components`**: move inline render props to a module-level function.
-- **`react/require-default-props` flood**: airbnb wants defaultProps on optional props; turn it off for TS.
+- **Many errors after enabling Airbnb** (`react/require-default-props`, `import/prefer-default-export`, `react/jsx-props-no-spreading`, `no-use-before-define`, `no-shadow`, `react/react-in-jsx-scope`): this config does not disable them; fix the code or add a targeted override.
 - **ERESOLVE installing airbnb**: use `--legacy-peer-deps` (see Dependencies).
 - **Lint scans native folders**: fix `.eslintignore`, not the rules.
 - **`indent` fights Prettier or multi-line JSX/ternaries**: run `--fix` once; if it still conflicts, prefer the ESLint result.
