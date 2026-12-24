@@ -46,6 +46,7 @@ skills/
     app-router-crud-feature/          GENERAL-PURPOSE — vanilla App Router, Prisma, Zod
     new-nextjs-nestapi-project/       bootstrap a project on the nextjs-nestapi architecture
     nextjs-nestapi-feature/           add a feature to an existing nextjs-nestapi project
+    nextjs-eslint/                    set up strict ESLint (Airbnb + next/core-web-vitals)
 
   react-native/
     react-navigation-basics/          GENERAL-PURPOSE — standard React Navigation
@@ -60,6 +61,7 @@ skills/
     expo-router-basics/               GENERAL-PURPOSE — vanilla Expo Router
     expo-router-zustic-screen/        add a screen — zustic + zustic/query
     expo-router-rtk-screen/           add a screen — RTK Query instead
+    expo-eslint/                      set up strict ESLint (Airbnb + eslint-config-expo)
 
   mobile/                          React Native + Expo (not Next.js)
     app-branding-setup/               typography, fonts, icons, images, app name,
@@ -86,6 +88,7 @@ follows that architecture.
 | [`nextjs/app-router-crud-feature`](skills/nextjs/app-router-crud-feature/SKILL.md) | 🌐 Vanilla Next.js App Router, Route Handlers, Server Actions, Prisma, Zod | mainstream Next.js conventions |
 | [`nextjs/new-nextjs-nestapi-project`](skills/nextjs/new-nextjs-nestapi-project/SKILL.md) | Next.js + `nextjs-nestapi`, Mongoose, JWT, Tailwind v4 — from-scratch bootstrap | official `nextjs-nestapi` docs |
 | [`nextjs/nextjs-nestapi-feature`](skills/nextjs/nextjs-nestapi-feature/SKILL.md) | Same stack — add one feature to an existing project | a production `nextjs-nestapi` app, cross-checked against the official docs |
+| [`nextjs/nextjs-eslint`](skills/nextjs/nextjs-eslint/SKILL.md) | Next.js App Router, Airbnb + `next/core-web-vitals` (ESLint 8), strict size/structure rules | the `react-native-eslint` rule set |
 | [`react-native/react-navigation-basics`](skills/react-native/react-navigation-basics/SKILL.md) | 🌐 Standard hooks-based React Navigation (native-stack + bottom-tabs) | mainstream React Navigation conventions |
 | [`react-native/new-react-native-project`](skills/react-native/new-react-native-project/SKILL.md) | Bare React Native — from-scratch bootstrap, either nav flavor | two production bare-RN apps |
 | [`react-native/react-native-rtk-screen`](skills/react-native/react-native-rtk-screen/SKILL.md) | Bare RN, Redux Toolkit Query + `zustic` (client state), imperative `@react-navigation` | a production app, cross-checked against the official `zustic` docs |
@@ -96,6 +99,7 @@ follows that architecture.
 | [`expo/expo-router-basics`](skills/expo/expo-router-basics/SKILL.md) | 🌐 Vanilla Expo Router — file-based routes, layouts, typed routes | mainstream Expo Router conventions |
 | [`expo/expo-router-zustic-screen`](skills/expo/expo-router-zustic-screen/SKILL.md) | Expo Router (file-based), `zustic` + `zustic/query` | two production Expo apps, cross-checked against the official `zustic` docs |
 | [`expo/expo-router-rtk-screen`](skills/expo/expo-router-rtk-screen/SKILL.md) | Expo Router (file-based), Redux Toolkit Query instead | adapted from the RTK Query flavor above + the same routing split |
+| [`expo/expo-eslint`](skills/expo/expo-eslint/SKILL.md) | Expo, Airbnb + `eslint-config-expo` (ESLint 8), strict size/structure rules | the `react-native-eslint` rule set |
 | [`mobile/app-branding-setup`](skills/mobile/app-branding-setup/SKILL.md) | React Native + Expo — typography, fonts, icons, images, app name, `.env`, scripts, EAS | three production apps (bare RN and Expo) |
 | [`shared/state-management`](skills/shared/state-management/SKILL.md) | 🌐 Any of the three stacks — client-only state (Redux Toolkit / Zustand / zustic) | official `zustic` and Zustand docs + a production app |
 | [`shared/server-state-query`](skills/shared/server-state-query/SKILL.md) | 🌐 Any of the three stacks — backend data fetching (RTK Query / TanStack Query / zustic/query) | official `zustic` and TanStack docs + production RN/Expo apps |
