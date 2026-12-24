@@ -41,6 +41,8 @@ module.exports = {
     'react/jsx-filename-extension': [1, { extensions: ['.ts', '.tsx'] }],
     'import/extensions': ['error', 'never'],
     'object-curly-newline': 'off',
+    'max-len': ['error', { code: 120, ignoreUrls: true }],
+    'max-lines': ['error', { max: 150, skipBlankLines: true, skipComments: true }],
     'react/no-unused-prop-types': 1,
     // Styles depend on theme colors at runtime, so inline styles are intentional.
     '@typescript-eslint/consistent-type-imports': [
@@ -99,6 +101,7 @@ npx tsc --noEmit
 ## Common fixes
 - **Unused import / var**: remove it; do not silence with a disable comment.
 - **`react/no-unstable-nested-components`**: move inline render props to a module-level function.
+- **`max-lines` / `max-len` errors**: files over 150 code lines (blank lines and comments excluded) or lines over 120 chars; split the file into smaller components/hooks instead of disabling the rule.
 - **Many errors after enabling Airbnb** (`react/require-default-props`, `import/prefer-default-export`, `react/jsx-props-no-spreading`, `no-use-before-define`, `no-shadow`, `react/react-in-jsx-scope`): this config does not disable them; fix the code or add a targeted override.
 - **ERESOLVE installing airbnb**: use `--legacy-peer-deps` (see Dependencies).
 - **Lint scans native folders**: fix `.eslintignore`, not the rules.

@@ -10,6 +10,8 @@ module.exports = {
     'react/jsx-filename-extension': [1, { extensions: ['.ts', '.tsx'] }],
     'import/extensions': ['error', 'never'],
     'object-curly-newline': 'off',
+    'max-len': ['error', { code: 120, ignoreUrls: true }],
+    'max-lines': ['error', { max: 150, skipBlankLines: true, skipComments: true }],
     'react/no-unused-prop-types': 1,
     // Styles depend on theme colors at runtime, so inline styles are intentional.
     '@typescript-eslint/consistent-type-imports': [
