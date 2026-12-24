@@ -37,6 +37,13 @@ module.exports = {
   parserOptions: { ecmaFeatures: { jsx: true }, ecmaVersion: 2018, sourceType: 'module', project: './tsconfig.json' },
   plugins: ['@typescript-eslint', 'react', 'jest', 'import', '@cspell'],
   rules: {
+    'no-restricted-syntax': [
+      'error',
+      {
+        selector: 'JSXExpressionContainer CallExpression',
+        message: 'Avoid function calls directly inside JSX. Calculate the value before return.',
+      },
+    ],
     '@cspell/spellchecker': [
       'error',
       {
@@ -130,11 +137,13 @@ npx tsc --noEmit
 - Order: `react`, `react-native`, other packages, `@src/*`, relative, then type-only imports; alphabetized, no blank lines between.
 - `any` and `@ts-ignore` are allowed but should be rare.
 - Name identifiers with at least 3 characters (see `id-length`).
+- Do not call functions inside JSX expressions; compute values above the `return`.
 
 ## Common fixes
 - **Unused import / var**: remove it; do not silence with a disable comment.
 - **`react/no-unstable-nested-components`**: move inline render props to a module-level function.
 - **`max-lines` / `max-len` errors**: files over 150 code lines (blank lines and comments excluded) or lines over 300 chars; split the file into smaller components/hooks instead of disabling the rule.
+- **`no-restricted-syntax` (call inside JSX)**: compute the value before `return` (`const label = format(x);` then `{label}`), including `.map(...)` calls. This rule replaces Airbnb's own `no-restricted-syntax` list, so Airbnb's bans on `for...of` and `for...in` no longer apply.
 - **`Unknown word` errors**: fix the typo, or add the legitimate word to `cspell.json` `words`.
 - **`id-length` errors**: identifiers (variables, params, object keys) must be 3+ chars; only `i j k x y z _` are exempt. Rename: `c`→`colors`, `bg`→`background`, `fg`→`foreground`, `e`→`event`, `t`→`tone`, `vb`→`viewBox`, `d`→`path`, `sm`/`md`/`lg`→`small`/`medium`/`large`. The rule also checks object keys, so renaming a token key means updating every usage.
 - **Many errors after enabling Airbnb** (`react/require-default-props`, `import/prefer-default-export`, `react/jsx-props-no-spreading`, `no-use-before-define`, `no-shadow`, `react/react-in-jsx-scope`): this config does not disable them; fix the code or add a targeted override.

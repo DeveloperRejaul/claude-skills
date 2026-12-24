@@ -5,6 +5,13 @@ module.exports = {
   parserOptions: { ecmaFeatures: { jsx: true }, ecmaVersion: 2018, sourceType: 'module', project: './tsconfig.json' },
   plugins: ['@typescript-eslint', 'react', 'jest', 'import', '@cspell'],
   rules: {
+    'no-restricted-syntax': [
+      'error',
+      {
+        selector: 'JSXExpressionContainer CallExpression',
+        message: 'Avoid function calls directly inside JSX. Calculate the value before return.',
+      },
+    ],
     '@cspell/spellchecker': [
       'error',
       {
