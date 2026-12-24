@@ -89,6 +89,13 @@ module.exports = {
     'max-lines': ['error', { max: 150, skipBlankLines: true, skipComments: true }],
     'react/no-unused-prop-types': 1,
     'react/no-multi-comp': ['error', { ignoreStateless: false }],
+    'react/function-component-definition': [
+      'error',
+      {
+        namedComponents: 'function-declaration',
+        unnamedComponents: 'function-expression',
+      },
+    ],
     // Inline styles are errors; move styles to StyleSheet or theme helpers.
     'react-native/no-inline-styles': ['error'],
     '@typescript-eslint/consistent-type-imports': [
@@ -159,6 +166,7 @@ npx tsc --noEmit
 - Put a blank line before every `function`, block (`if`/`for`/`try`/…) and `return` statement (`padding-line-between-statements`); `eslint --fix` inserts them.
 - Do not call functions inside JSX expressions; compute values above the `return`.
 - Declare only one React component per file (`react/no-multi-comp`, stateless components included); each component, including small helpers like chips or rows, gets its own kebab-case file.
+- Define components as function declarations (`function Card() {}`), not arrow functions assigned to a const (`react/function-component-definition`); `eslint --fix` converts them.
 
 ## Common fixes
 - **Unused import / var**: remove it; do not silence with a disable comment.

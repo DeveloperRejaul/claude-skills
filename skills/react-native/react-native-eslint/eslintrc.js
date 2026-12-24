@@ -57,6 +57,13 @@ module.exports = {
     'max-lines': ['error', { max: 150, skipBlankLines: true, skipComments: true }],
     'react/no-unused-prop-types': 1,
     'react/no-multi-comp': ['error', { ignoreStateless: false }],
+    'react/function-component-definition': [
+      'error',
+      {
+        namedComponents: 'function-declaration',
+        unnamedComponents: 'function-expression',
+      },
+    ],
     // Inline styles are errors; move styles to StyleSheet or theme helpers.
     'react-native/no-inline-styles': ['error'],
     '@typescript-eslint/consistent-type-imports': [
