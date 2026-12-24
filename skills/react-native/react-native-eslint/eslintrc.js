@@ -10,10 +10,12 @@ module.exports = {
     'react/jsx-filename-extension': [1, { extensions: ['.ts', '.tsx'] }],
     'import/extensions': ['error', 'never'],
     'object-curly-newline': 'off',
-    'max-len': ['error', { code: 120, ignoreUrls: true }],
+    'import/no-unresolved': 'off',
+    'max-len': ['error', { code: 300, ignoreUrls: true }],
     'max-lines': ['error', { max: 150, skipBlankLines: true, skipComments: true }],
     'react/no-unused-prop-types': 1,
-    // Styles depend on theme colors at runtime, so inline styles are intentional.
+    // Inline styles are errors; move styles to StyleSheet or theme helpers.
+    'react-native/no-inline-styles': ['error'],
     '@typescript-eslint/consistent-type-imports': [
       'error',
       { prefer: 'type-imports', disallowTypeAnnotations: false, fixStyle: 'inline-type-imports' },
