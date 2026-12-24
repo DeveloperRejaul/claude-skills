@@ -22,9 +22,10 @@ description: >
 "eslint-plugin-jest": "^29.12.1",
 "eslint-config-airbnb": "^19.0.4",
 "eslint-plugin-jsx-a11y": "*",
-"eslint-plugin-react": "*"
+"eslint-plugin-react": "*",
+"@cspell/eslint-plugin": "^10.7.0"
 ```
-Install airbnb with `npm i -D --legacy-peer-deps eslint-config-airbnb@^19 eslint-plugin-jsx-a11y eslint-plugin-react`: airbnb 19 peers on `eslint-plugin-react-hooks@^4`, while `@react-native/eslint-config` brings a newer one, so a plain install fails with ERESOLVE. Do not install react-hooks separately.
+Install with `npm i -D --legacy-peer-deps eslint-config-airbnb@^19 eslint-plugin-jsx-a11y eslint-plugin-react @cspell/eslint-plugin`: airbnb 19 peers on `eslint-plugin-react-hooks@^4`, while `@react-native/eslint-config` brings a newer one, so a plain install fails with ERESOLVE. Do not install react-hooks separately.
 Plus `prettier` and a `"lint": "eslint ."` script. Install only what is missing. If an ESLint config already exists, extend it instead of creating a second one.
 
 ## 2. `.eslintrc.js` (project root)
@@ -34,8 +35,18 @@ module.exports = {
   extends: ['airbnb', 'airbnb/hooks', '@react-native', 'plugin:@typescript-eslint/recommended'],
   parser: '@typescript-eslint/parser',
   parserOptions: { ecmaFeatures: { jsx: true }, ecmaVersion: 2018, sourceType: 'module', project: './tsconfig.json' },
-  plugins: ['@typescript-eslint', 'react', 'jest', 'import'],
+  plugins: ['@typescript-eslint', 'react', 'jest', 'import', '@cspell'],
   rules: {
+    '@cspell/spellchecker': [
+      'error',
+      {
+        checkIdentifiers: true,
+        checkStrings: true,
+        checkComments: true,
+        checkJSXText: true,
+        autoFix: false,
+      },
+    ],
     'id-length': [
       'error',
       {
@@ -78,6 +89,18 @@ module.exports = {
 The same file ships next to this skill as `eslintrc.js`; copy it to the project root as `.eslintrc.js`.
 Change the `@src/**` pattern if the project uses another alias. `react-native/no-inline-styles` is an error here; set it to `'off'` only if styles are theme-driven at runtime. `import/no-unresolved` is off because TS handles alias resolution.
 
+### Spell check (`cspell.json`, project root)
+`@cspell/spellchecker` runs in legacy `.eslintrc` form here (the plugin's flat-config example is translated to `plugins: ['@cspell']`). Proper nouns and domain words are flagged, so list them instead of disabling the rule:
+```json
+{
+  "version": "0.2",
+  "language": "en",
+  "words": ["projectword"],
+  "ignorePaths": ["node_modules", "ios", "android", "vendor", ".claude", "package-lock.json"]
+}
+```
+Fix real typos in code; add a word only when it is a legitimate name (brand, place, language).
+
 ## 3. `.eslintignore`
 ```
 node_modules/
@@ -112,6 +135,7 @@ npx tsc --noEmit
 - **Unused import / var**: remove it; do not silence with a disable comment.
 - **`react/no-unstable-nested-components`**: move inline render props to a module-level function.
 - **`max-lines` / `max-len` errors**: files over 150 code lines (blank lines and comments excluded) or lines over 300 chars; split the file into smaller components/hooks instead of disabling the rule.
+- **`Unknown word` errors**: fix the typo, or add the legitimate word to `cspell.json` `words`.
 - **`id-length` errors**: identifiers (variables, params, object keys) must be 3+ chars; only `i j k x y z _` are exempt. Rename: `c`→`colors`, `bg`→`background`, `fg`→`foreground`, `e`→`event`, `t`→`tone`, `vb`→`viewBox`, `d`→`path`, `sm`/`md`/`lg`→`small`/`medium`/`large`. The rule also checks object keys, so renaming a token key means updating every usage.
 - **Many errors after enabling Airbnb** (`react/require-default-props`, `import/prefer-default-export`, `react/jsx-props-no-spreading`, `no-use-before-define`, `no-shadow`, `react/react-in-jsx-scope`): this config does not disable them; fix the code or add a targeted override.
 - **ERESOLVE installing airbnb**: use `--legacy-peer-deps` (see Dependencies).

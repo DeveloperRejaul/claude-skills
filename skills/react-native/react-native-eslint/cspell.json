@@ -1,0 +1,6 @@
+{
+  "version": "0.2",
+  "language": "en",
+  "words": ["bangla", "Siliguri", "nagad", "bkash", "Shobuj", "Dalan", "DESCO", "Bashundhara", "Smat"],
+  "ignorePaths": ["node_modules", "ios", "android", "vendor", ".claude", "package-lock.json"]
+}

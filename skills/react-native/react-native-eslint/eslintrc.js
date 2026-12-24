@@ -3,8 +3,18 @@ module.exports = {
   extends: ['airbnb', 'airbnb/hooks', '@react-native', 'plugin:@typescript-eslint/recommended'],
   parser: '@typescript-eslint/parser',
   parserOptions: { ecmaFeatures: { jsx: true }, ecmaVersion: 2018, sourceType: 'module', project: './tsconfig.json' },
-  plugins: ['@typescript-eslint', 'react', 'jest', 'import'],
+  plugins: ['@typescript-eslint', 'react', 'jest', 'import', '@cspell'],
   rules: {
+    '@cspell/spellchecker': [
+      'error',
+      {
+        checkIdentifiers: true,
+        checkStrings: true,
+        checkComments: true,
+        checkJSXText: true,
+        autoFix: false,
+      },
+    ],
     'id-length': [
       'error',
       {
