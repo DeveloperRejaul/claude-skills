@@ -5,6 +5,13 @@ module.exports = {
   parserOptions: { ecmaFeatures: { jsx: true }, ecmaVersion: 2018, sourceType: 'module', project: './tsconfig.json' },
   plugins: ['@typescript-eslint', 'react', 'jest', 'import'],
   rules: {
+    'id-length': [
+      'error',
+      {
+        min: 3,
+        exceptions: ['i', 'j', 'k', 'x', 'y', 'z', '_'],
+      },
+    ],
     indent: ['error', 2],
     // Airbnb overrides for TypeScript + React Native
     'react/jsx-filename-extension': [1, { extensions: ['.ts', '.tsx'] }],
