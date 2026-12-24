@@ -129,11 +129,6 @@ module.exports = {
         next: 'return',
       },
       {
-        blankLine: 'never',
-        prev: 'const',
-        next: 'const',
-      },
-      {
         blankLine: 'always',
         prev: '*',
         next: ['if', 'switch', 'for', 'while', 'try'],
@@ -236,7 +231,7 @@ npx tsc --noEmit
 - Keep every function at 60 code lines or fewer (`max-lines-per-function`), cyclomatic complexity at 10 or less (`complexity`), blocks nested at most 3 deep (`max-depth`) and callbacks nested at most 3 deep (`max-nested-callbacks`).
 - No nested ternaries, no `else` after `return`, no lonely `if` inside `else`, no useless ternary or `return` (`no-nested-ternary`, `no-else-return`, `no-lonely-if`, `no-unneeded-ternary`, `no-useless-return`).
 - Do not declare non-exported utility functions at module level (`no-restricted-syntax`); put them in a `utils/*.ts` file and import them. Helpers declared inside a component or hook are fine.
-- Blank lines: at most one in a row, none at the start or end of a file, one after the import block (`no-multiple-empty-lines`, `import/newline-after-import`); consecutive `const`/`let` declarations have no blank line between them, while `if`/`switch`/`for`/`while`/`try` statements get one before them (`padding-line-between-statements`).
+- Blank lines: at most one in a row, none at the start or end of a file, one after the import block (`no-multiple-empty-lines`, `import/newline-after-import`); `let` declarations and a `let`/`const` pair have no blank line between them, while `if`/`switch`/`for`/`while`/`try` statements get one before them (`padding-line-between-statements`).
 
 ## Common fixes
 - **Unused import / var**: remove it; do not silence with a disable comment.

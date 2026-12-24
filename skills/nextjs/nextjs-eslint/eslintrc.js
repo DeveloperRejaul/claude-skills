@@ -97,11 +97,6 @@ module.exports = {
         next: 'return',
       },
       {
-        blankLine: 'never',
-        prev: 'const',
-        next: 'const',
-      },
-      {
         blankLine: 'always',
         prev: '*',
         next: ['if', 'switch', 'for', 'while', 'try'],
