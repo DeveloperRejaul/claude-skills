@@ -53,6 +53,7 @@ skills/
     react-native-rtk-screen/          add a screen — RTK Query + imperative nav
     react-native-static-nav-screen/   add a screen — static nav (+ optional Skia)
     react-native-eslint/              set up ESLint (@react-native config) for a bare RN app
+    react-native-vscode-settings/     .vscode/settings.json: Prettier + ESLint fix on save
     react-native-turbo-module/        add a native method to a TurboModule library
 
   expo/
@@ -90,6 +91,7 @@ follows that architecture.
 | [`react-native/react-native-rtk-screen`](skills/react-native/react-native-rtk-screen/SKILL.md) | Bare RN, Redux Toolkit Query + `zustic` (client state), imperative `@react-navigation` | a production app, cross-checked against the official `zustic` docs |
 | [`react-native/react-native-static-nav-screen`](skills/react-native/react-native-static-nav-screen/SKILL.md) | Bare RN, `@react-navigation` static API, theme tokens, optional Skia canvas | a production photo-editing app |
 | [`react-native/react-native-eslint`](skills/react-native/react-native-eslint/SKILL.md) | Bare RN, `@react-native/eslint-config` (ESLint 8) + ignore file + common fixes | a production bare-RN app |
+| [`react-native/react-native-vscode-settings`](skills/react-native/react-native-vscode-settings/SKILL.md) | VS Code settings for RN/TS: Prettier, ESLint fix-all on save, auto-save | a production bare-RN app |
 | [`react-native/react-native-turbo-module`](skills/react-native/react-native-turbo-module/SKILL.md) | React Native TurboModule library (Codegen + native Android/iOS) | a published TurboModule package |
 | [`expo/expo-router-basics`](skills/expo/expo-router-basics/SKILL.md) | 🌐 Vanilla Expo Router — file-based routes, layouts, typed routes | mainstream Expo Router conventions |
 | [`expo/expo-router-zustic-screen`](skills/expo/expo-router-zustic-screen/SKILL.md) | Expo Router (file-based), `zustic` + `zustic/query` | two production Expo apps, cross-checked against the official `zustic` docs |
