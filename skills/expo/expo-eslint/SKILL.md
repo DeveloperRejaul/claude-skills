@@ -31,6 +31,45 @@ Add a `"lint": "eslint ."` script. Install only what is missing. If an ESLint co
 
 ## 2. `.eslintrc.js` (project root)
 ```js
+const noCallsOrUtils = [
+  {
+    selector: 'JSXExpressionContainer CallExpression',
+    message: 'Avoid function calls directly inside JSX. Calculate the value before return.',
+  },
+  {
+    selector: 'Program > FunctionDeclaration:not([id.name=/^[A-Z]/])',
+    message: 'Utility functions must be moved to a separate utils/*.ts file.',
+  },
+  {
+    selector: 'Program > VariableDeclaration > VariableDeclarator[init.type="ArrowFunctionExpression"]:not([id.name=/^[A-Z]/])',
+    message: 'Module-level utility functions must be moved to a separate utils/*.ts file.',
+  },
+  {
+    selector: 'Program > VariableDeclaration > VariableDeclarator[init.type="FunctionExpression"]:not([id.name=/^[A-Z]/])',
+    message: 'Module-level utility functions must be moved to a separate utils/*.ts file.',
+  },
+];
+
+// Constant data (NAMES_IN_CAPITALS, or a plain text, number, list or object) has its own file.
+// Expo Router reads these names from the route file itself.
+const frameworkNames = ':not([id.name=/^(unstable_settings)$/])';
+const topLevelConst = `:matches(Program, ExportNamedDeclaration) > VariableDeclaration[kind="const"] > VariableDeclarator${frameworkNames}`;
+const plainData = ':matches(Literal, TemplateLiteral, UnaryExpression, ArrayExpression, ObjectExpression):not(:has(:function))';
+const constantsMessage = 'Constant data must be moved to a separate constants/*.ts file.';
+const noConstants = [
+  { selector: `${topLevelConst}[id.name=/^[A-Z][A-Z0-9_]*$/]`, message: constantsMessage },
+  { selector: `${topLevelConst}:not([id.name=/^[A-Z][A-Z0-9_]*$/]) > ${plainData}.init`, message: constantsMessage },
+  { selector: `${topLevelConst}:not([id.name=/^[A-Z][A-Z0-9_]*$/]) > TSAsExpression.init > ${plainData}.expression`, message: constantsMessage },
+];
+
+// Every type and interface of a module is in its type-[module].ts file.
+const noTypes = [
+  {
+    selector: ':matches(TSTypeAliasDeclaration, TSInterfaceDeclaration)',
+    message: 'Types and interfaces must be moved to the type-[module].ts file of the module.',
+  },
+];
+
 module.exports = {
   root: true,
   extends: ['airbnb', 'airbnb/hooks', 'expo', 'plugin:@typescript-eslint/recommended'],
@@ -75,25 +114,7 @@ module.exports = {
     'max-depth': ['error', 3],
     'max-nested-callbacks': ['error', 3],
     'no-nested-ternary': 'error',
-    'no-restricted-syntax': [
-      'error',
-      {
-        selector: 'JSXExpressionContainer CallExpression',
-        message: 'Avoid function calls directly inside JSX. Calculate the value before return.',
-      },
-      {
-        selector: 'Program > FunctionDeclaration:not([id.name=/^[A-Z]/])',
-        message: 'Utility functions must be moved to a separate utils/*.ts file.',
-      },
-      {
-        selector: 'Program > VariableDeclaration > VariableDeclarator[init.type="ArrowFunctionExpression"]:not([id.name=/^[A-Z]/])',
-        message: 'Module-level utility functions must be moved to a separate utils/*.ts file.',
-      },
-      {
-        selector: 'Program > VariableDeclaration > VariableDeclarator[init.type="FunctionExpression"]:not([id.name=/^[A-Z]/])',
-        message: 'Module-level utility functions must be moved to a separate utils/*.ts file.',
-      },
-    ],
+    'no-restricted-syntax': ['error', ...noCallsOrUtils, ...noConstants, ...noTypes],
     '@cspell/spellchecker': [
       'error',
       {
@@ -181,6 +202,27 @@ module.exports = {
       },
     ],
   },
+  overrides: [
+    {
+      // The homes of constant data.
+      files: ['**/constants/**', '**/theme/theme.ts'],
+      rules: { 'no-restricted-syntax': ['error', ...noCallsOrUtils, ...noTypes] },
+    },
+    {
+      // The homes of types.
+      files: ['**/type-*.ts', '**/*.d.ts'],
+      rules: { 'no-restricted-syntax': ['error', ...noCallsOrUtils, ...noConstants] },
+    },
+    {
+      // React Native codegen reads the Spec interface from this file.
+      files: ['**/Native*.ts'],
+      rules: { 'no-restricted-syntax': ['error', ...noCallsOrUtils, ...noConstants] },
+    },
+    {
+      files: ['**/__tests__/**', '**/*.test.{ts,tsx}'],
+      rules: { 'no-restricted-syntax': ['error', ...noCallsOrUtils] },
+    },
+  ],
 };
 ```
 The same file ships next to this skill as `eslintrc.js`; copy it to the project root as `.eslintrc.js`.
@@ -235,6 +277,8 @@ npx tsc --noEmit
 - Keep every function at 60 code lines or fewer (`max-lines-per-function`), cyclomatic complexity at 10 or less (`complexity`), blocks nested at most 3 deep (`max-depth`) and callbacks nested at most 3 deep (`max-nested-callbacks`).
 - No nested ternaries, no `else` after `return`, no lonely `if` inside `else`, no useless ternary or `return` (`no-nested-ternary`, `no-else-return`, `no-lonely-if`, `no-unneeded-ternary`, `no-useless-return`).
 - Do not declare non-exported utility functions at module level (`no-restricted-syntax`); put them in a `utils/*.ts` file and import them. Helpers declared inside a component or hook are fine.
+- Always write constant data in a separate `constants/<name>.ts` file of the module and import it (`no-restricted-syntax`): every module-level `const` with a CAPITALS name, and every plain text, number, list or object, whatever its name. Functions, stores, contexts and `StyleSheet.create` styles are not constant data. `unstable_settings` stays in its route file, where Expo Router reads it.
+- Always write `type` and `interface` in the module's own `type-<module>.ts` file, e.g. `features/shop/type-shop.ts`, and import them inline (`import { type ShopTab } from './type-shop'`). Name component props after the component (`PawnProps`, not `Props`), as one file holds them all.
 - Blank lines: at most one in a row, none at the start or end of a file, one after the import block (`no-multiple-empty-lines`, `import/newline-after-import`); `let` declarations and a `let`/`const` pair have no blank line between them, while `if`/`switch`/`for`/`while`/`try` statements get one before them (`padding-line-between-statements`).
 
 ## Common fixes
@@ -245,6 +289,9 @@ npx tsc --noEmit
 - **`max-lines-per-function` / `complexity` / `max-depth`**: split the function. Move state and handlers into a `use-*.ts` hook, move each JSX section into its own component file (one component per file), and hoist conditionals above `return` as `const x = cond ? <A /> : null;` (a `{cond ? ... : null}` in JSX also counts toward complexity). Move validation or formatting branches into small pure helpers in `utils/*.ts`.
 - **`no-nested-ternary`**: use early returns, a lookup table (`LIMITS.find(([max]) => value < max)?.[1]`), or compute the pieces in separate `const` lines.
 - **`no-restricted-syntax` (module-level utility functions)**: move the function into `utils/<name>.ts` and export it. Functions that read module state (listeners, caches) can instead be exported from their own module.
+- **`no-restricted-syntax` (constant data)**: move the `const` into `constants/<name>.ts`, named after the file it came from, and export it (`const EMPTY = { name: '' }` in `use-login.ts` → `constants/use-login.ts`). Build a list in one expression (`flatMap`, `Array.from`), not with a loop next to it.
+- **`no-restricted-syntax` (types and interfaces)**: move it into `type-<module>.ts` and export it. Rename those that clash there (`Props` → `CardProps`, `Reply` → `WalletReply`). For `ReturnType<typeof useLogin>`, import the hook as a type (`import { type useLogin }`), so there is no runtime import cycle.
+- **An override with its own `no-restricted-syntax`** replaces the whole list, so spread the parts to keep (`...noCallsOrUtils, ...noTypes`).
 - **`no-restricted-syntax` (call inside JSX)**: compute the value before `return` (`const label = format(x);` then `{label}`), including `.map(...)` calls. This rule replaces Airbnb's own `no-restricted-syntax` list, so Airbnb's bans on `for...of` and `for...in` no longer apply.
 - **`Unknown word` errors**: fix the typo, or add the legitimate word to `cspell.json` `words`.
 - **`id-length` errors**: identifiers (variables, params, object keys) must be 3+ chars; only `i j k x y z _` are exempt. Rename: `c`→`colors`, `bg`→`background`, `fg`→`foreground`, `e`→`event`, `t`→`tone`, `vb`→`viewBox`, `d`→`path`, `sm`/`md`/`lg`→`small`/`medium`/`large`. The rule also checks object keys, so renaming a token key means updating every usage.

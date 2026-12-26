@@ -34,7 +34,7 @@ src/features/<name>/              ALL real UI + logic lives here
                                      this feature's SERVER-state endpoints
   <name>-store.ts                   (optional) create() from zustic core —
                                      this feature's CLIENT-only state
-  types.ts                          this feature's TS types — see below
+  type-<feature>.ts                 this feature's TS types — see below
   pages/                            sub-views/tabs rendered inside one screen
   components/                        feature-local components
 
@@ -87,8 +87,8 @@ re-export like the one above is a sign the code landed in the wrong place.
    `<Link href="/my-feature">` — paths mirror the `app/` folder structure
    directly, there is no separate route-registry file to update.
 
-**Declare types in the feature's `types.ts`, not inline.** Screen props, an
-`api.ts` query/response shape, a store's state type — all go in `types.ts`
+**Declare types in the feature's `type-<feature>.ts`, not inline.** Screen props, an
+`api.ts` query/response shape, a store's state type — all go in `type-<feature>.ts`
 and get imported, not defined inline next to the function that uses them.
 
 ## 2. Server state — `zustic/query`

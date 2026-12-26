@@ -90,7 +90,7 @@ module.exports = {
 src/
   core/
     components/     # shared UI primitives (button, inputs, loading wrapper, icons)
-    navigation/      # screens.ts, navigation.ts, router.ts, types.ts
+    navigation/      # screens.ts, navigation.ts, router.ts, type-navigation.ts
     theme/           # theme.ts — colors, spacing, radius, typography (or constance/ if following drchashi naming)
     utils/           # size.ts (react-native-size-matters wrapper), format helpers
     rtk/             # api.ts, store.ts, query.ts — only if using the RTK Query flavor
@@ -104,7 +104,7 @@ it's much harder to enforce retroactively.
 
 ## 4. Navigation — pick the flavor from the table above
 
-**Imperative** (`RootStackParamsList` + `ScreenType<T>` in `types.ts`, a
+**Imperative** (`RootStackParamsList` + `ScreenType<T>` in `type-navigation.ts`, a
 `screens` array/list in `screens.ts`, `NavigationContainer` +
 `createNativeStackNavigator` rendered in `Navigation.tsx`, plus a `router`
 class in `router.ts` wrapping `navigationRef` for use outside components) —

@@ -18,7 +18,7 @@ metadata:
 ```
 src/core/                                  shared, cross-feature
   navigation/
-    types.ts        RootStackParamsList, ScreenType<T>       ← params contract
+    type-navigation.ts  RootStackParamsList, ScreenType<T>       ← params contract
     screens.ts       flat list/array of {name, component}     ← route registry
     Navigation.tsx    NavigationContainer + createNativeStackNavigator,
                        reads the screens registry
@@ -50,14 +50,14 @@ step 4.
 src/features/<name>/
   <name>-screen.tsx     # default export, screen component
   api.ts                 # RTK Query endpoints (optional — only if it hits the backend)
-  types.ts                # this feature's TS types — see below
+  type-<feature>.ts       # this feature's TS types — see below
   components/            # feature-local components (optional)
 ```
-**Declare types in the feature's own `types.ts`, not inline.** A screen's
+**Declare types in the feature's own `type-<feature>.ts`, not inline.** A screen's
 props, an `api.ts` query/response shape, a component's prop type — all go in
-`types.ts` and get imported, rather than an inline `interface`/`type` sitting
+`type-<feature>.ts` and get imported, rather than an inline `interface`/`type` sitting
 next to the function that uses it. Types shared across multiple features
-(route params, a config-dictionary shape) belong in the root `types.ts`
+(route params, a config-dictionary shape) belong in the root `type-navigation.ts`
 (`RootStackParamsList`, `ScreenType<T>`) instead of being redeclared per
 feature.
 
@@ -68,7 +68,7 @@ rather than mixing conventions within one feature.
 
 ## 1. Register the route (two files)
 
-1. **Root `types.ts`** — add the route name and its params to
+1. **Root `type-navigation.ts`** — add the route name and its params to
    `RootStackParamsList`:
    ```ts
    "my-feature": { id: number } | undefined,

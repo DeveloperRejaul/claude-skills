@@ -33,7 +33,7 @@ src/features/<name>/              ALL real UI + logic lives here
   <name>-screen.tsx                 the actual screen component
   api.ts                            api.injectEndpoints({...}) — this
                                      feature's endpoints on the shared store
-  types.ts                          this feature's TS types — see below
+  type-<feature>.ts                 this feature's TS types — see below
 
 src/core/
   rtk/
@@ -63,8 +63,8 @@ export default () => <MyFeatureScreen/>
 Navigate with `expo-router`'s `router.push('/my-feature')` /
 `<Link href="/my-feature">` — no separate route-registry file.
 
-**Declare types in the feature's `types.ts`, not inline.** Screen props, an
-`api.ts` query/response shape — all go in `types.ts` and get imported, not
+**Declare types in the feature's `type-<feature>.ts`, not inline.** Screen props, an
+`api.ts` query/response shape — all go in `type-<feature>.ts` and get imported, not
 defined inline next to the function that uses them.
 
 ## 2. One-time setup (skip if the store already exists)

@@ -18,7 +18,7 @@ metadata:
 ```
 src/core/
   navigation/
-    types.ts         RootStackParamsList, ScreenType<T>
+    type-navigation.ts RootStackParamsList, ScreenType<T>
     screens.ts         re-exports every screen component (single import point)
     navigation.ts       createNativeStackNavigator({ screenOptions, screens:{...} })
                           passed to createStaticNavigation — a config object,
@@ -51,21 +51,21 @@ src/features/<name>/
   <name>-screen.tsx      # default export, screen entry — kebab-case filename
   components/             # feature-local components
   hooks/                  # feature-local hooks
-  types.ts                # this feature's TS types — see below
+  type-<feature>.ts       # this feature's TS types — see below
 ```
 **Filenames are kebab-case, no exceptions** (`select-frame-screen.tsx`, not
 `SelectFrameScreen.tsx`) in projects following this pattern.
 
-**Declare types in the feature's `types.ts`, not inline.** A screen's route
+**Declare types in the feature's `type-<feature>.ts`, not inline.** A screen's route
 params type, a hook's return shape, a component's props — put them in
-`types.ts` and import, rather than an inline `interface`/`type` next to the
+`type-<feature>.ts` and import, rather than an inline `interface`/`type` next to the
 function. Types shared across features (`RootStackParamsList`,
-`FrameTransform`) belong in `src/core/navigation/types.ts` instead of being
+`FrameTransform`) belong in `src/core/navigation/type-navigation.ts` instead of being
 redeclared per feature.
 
 ## 1. Register the route — static navigator, 3 files
 
-1. **`src/core/navigation/types.ts`** — add the route to `RootStackParamsList`:
+1. **`src/core/navigation/type-navigation.ts`** — add the route to `RootStackParamsList`:
    ```ts
    myStep: { photoUri: string };   // or `undefined` if it takes no params
    ```

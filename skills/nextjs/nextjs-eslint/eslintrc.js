@@ -1,3 +1,42 @@
+const noCallsOrUtils = [
+  {
+    selector: 'JSXExpressionContainer CallExpression',
+    message: 'Avoid function calls directly inside JSX. Calculate the value before return.',
+  },
+  {
+    selector: 'Program > FunctionDeclaration:not([id.name=/^[A-Z]/])',
+    message: 'Utility functions must be moved to a separate utils/*.ts file.',
+  },
+  {
+    selector: 'Program > VariableDeclaration > VariableDeclarator[init.type="ArrowFunctionExpression"]:not([id.name=/^[A-Z]/])',
+    message: 'Module-level utility functions must be moved to a separate utils/*.ts file.',
+  },
+  {
+    selector: 'Program > VariableDeclaration > VariableDeclarator[init.type="FunctionExpression"]:not([id.name=/^[A-Z]/])',
+    message: 'Module-level utility functions must be moved to a separate utils/*.ts file.',
+  },
+];
+
+// Constant data (NAMES_IN_CAPITALS, or a plain text, number, list or object) has its own file.
+// Next.js reads these names from the page, layout or route file itself.
+const frameworkNames = ':not([id.name=/^(metadata|viewport|config|dynamic|dynamicParams|revalidate|fetchCache|runtime|preferredRegion|maxDuration|GET|HEAD|POST|PUT|PATCH|DELETE|OPTIONS)$/])';
+const topLevelConst = `:matches(Program, ExportNamedDeclaration) > VariableDeclaration[kind="const"] > VariableDeclarator${frameworkNames}`;
+const plainData = ':matches(Literal, TemplateLiteral, UnaryExpression, ArrayExpression, ObjectExpression):not(:has(:function))';
+const constantsMessage = 'Constant data must be moved to a separate constants/*.ts file.';
+const noConstants = [
+  { selector: `${topLevelConst}[id.name=/^[A-Z][A-Z0-9_]*$/]`, message: constantsMessage },
+  { selector: `${topLevelConst}:not([id.name=/^[A-Z][A-Z0-9_]*$/]) > ${plainData}.init`, message: constantsMessage },
+  { selector: `${topLevelConst}:not([id.name=/^[A-Z][A-Z0-9_]*$/]) > TSAsExpression.init > ${plainData}.expression`, message: constantsMessage },
+];
+
+// Every type and interface of a module is in its type-[module].ts file.
+const noTypes = [
+  {
+    selector: ':matches(TSTypeAliasDeclaration, TSInterfaceDeclaration)',
+    message: 'Types and interfaces must be moved to the type-[module].ts file of the module.',
+  },
+];
+
 module.exports = {
   root: true,
   extends: ['airbnb', 'airbnb/hooks', 'next/core-web-vitals', 'plugin:@typescript-eslint/recommended'],
@@ -42,25 +81,7 @@ module.exports = {
     'max-depth': ['error', 3],
     'max-nested-callbacks': ['error', 3],
     'no-nested-ternary': 'error',
-    'no-restricted-syntax': [
-      'error',
-      {
-        selector: 'JSXExpressionContainer CallExpression',
-        message: 'Avoid function calls directly inside JSX. Calculate the value before return.',
-      },
-      {
-        selector: 'Program > FunctionDeclaration:not([id.name=/^[A-Z]/])',
-        message: 'Utility functions must be moved to a separate utils/*.ts file.',
-      },
-      {
-        selector: 'Program > VariableDeclaration > VariableDeclarator[init.type="ArrowFunctionExpression"]:not([id.name=/^[A-Z]/])',
-        message: 'Module-level utility functions must be moved to a separate utils/*.ts file.',
-      },
-      {
-        selector: 'Program > VariableDeclaration > VariableDeclarator[init.type="FunctionExpression"]:not([id.name=/^[A-Z]/])',
-        message: 'Module-level utility functions must be moved to a separate utils/*.ts file.',
-      },
-    ],
+    'no-restricted-syntax': ['error', ...noCallsOrUtils, ...noConstants, ...noTypes],
     '@cspell/spellchecker': [
       'error',
       {
@@ -145,4 +166,20 @@ module.exports = {
       },
     ],
   },
+  overrides: [
+    {
+      // The homes of constant data.
+      files: ['**/constants/**', '**/theme/theme.ts'],
+      rules: { 'no-restricted-syntax': ['error', ...noCallsOrUtils, ...noTypes] },
+    },
+    {
+      // The homes of types.
+      files: ['**/type-*.ts', '**/*.d.ts'],
+      rules: { 'no-restricted-syntax': ['error', ...noCallsOrUtils, ...noConstants] },
+    },
+    {
+      files: ['**/__tests__/**', '**/*.test.{ts,tsx}'],
+      rules: { 'no-restricted-syntax': ['error', ...noCallsOrUtils] },
+    },
+  ],
 };
